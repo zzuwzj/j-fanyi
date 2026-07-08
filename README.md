@@ -1,37 +1,32 @@
 <div align="center">
 
-# Fānyì (翻译)
+# Fānyì (翻译) ✨ Remix
 
-A 🇨🇳 and 🇺🇸🇬🇧 translator in your command line, powered by iciba and deepseek.
+A 🇨🇳 and 🇺🇸🇬🇧 translator in your command line, powered by iciba、macOS 系统词典、以及多家大模型 (Claude / DeepSeek / 任意 OpenAI 兼容服务)。
+
+> 本仓库由 [@afc163/fanyi](https://github.com/afc163/fanyi) (v9.0.0) 复刻改造而来，在保留原有简洁顺手体验的基础上，新增了 macOS 系统词典集成、LLM 结果本地缓存，以及多模型（含 Anthropic Claude）支持。
 
 [![NPM version][npm-image]][npm-url]
-[![npm download][download-image]][download-url]
 [![build status][github-actions-image]][github-actions-url]
-[![Codecov][codecov-image]][codecov-url]
 
-[npm-image]: http://img.shields.io/npm/v/fanyi.svg?style=flat-square
-[npm-url]: http://npmjs.org/package/fanyi
-[github-actions-image]: https://github.com/afc163/fanyi/actions/workflows/test.yml/badge.svg
-[github-actions-url]: https://github.com/afc163/fanyi/actions/workflows/test.yml
-[codecov-image]: https://img.shields.io/codecov/c/github/afc163/fanyi/main.svg?style=flat-square
-[codecov-url]: https://app.codecov.io/gh/afc163/fanyi
-[download-image]: https://img.shields.io/npm/dm/fanyi.svg?style=flat-square
-[download-url]: https://npmjs.org/package/fanyi
+[npm-image]: http://img.shields.io/npm/v/j-fanyi.svg?style=flat-square
+[npm-url]: http://npmjs.org/package/j-fanyi
+[github-actions-image]: https://github.com/zzuwzj/j-fanyi/actions/workflows/test.yml/badge.svg
+[github-actions-url]: https://github.com/zzuwzj/j-fanyi/actions/workflows/test.yml
 
 ![](https://github.com/user-attachments/assets/edf0d6f7-a3d1-496d-9422-71522198d61c)
 
 </div>
 
-[fanyi@9.0.0](https://github.com/afc163/fanyi/releases/tag/v9.0.0) 正式发布！这一版对原有功能进行了大幅裁剪，移除了速度慢和失效的翻译源，以及对 say 命令的依赖，并引入 deepseek 大模型进行翻译，翻译速度和效果一流。代码也做了整体重构，依旧是你命令行中**最简单顺手快捷**的中英文翻译工具。
+## 这版改了什么
 
-- 🐑 增加大模型翻译结果。
-- 🌈 渐变色彩输出，更加灵动浮夸。
-- 🗑️ 移除 openai 翻译。
-- 🗑️ 移除 youdao 翻译。
-- 🗑️ 移除 dictionary 翻译。
-- 🗑️ 移除单词发音功能，从而解决 Linux 安装兼容问题。
-- 🚀 全局配置方式修改为 `fanyi config set color false` `fanyi config set iciba false`。
-- 💄 重构和简化代码，并增加了 lint 和覆盖率的 GitHub Action。
+以 [afc163/fanyi v9.0.0](https://github.com/afc163/fanyi/releases/tag/v9.0.0) 为基线，本仓库主要做了如下改造：
+
+- 🍎 **新增 macOS 系统词典集成**：在 macOS 上优先调用系统自带 Dictionary（通过 Swift `DCSCopyTextDefinition` 实现），查词极速、离线可用、释义权威，查不到再回退 iciba。
+- ⚡ **新增 LLM 结果本地缓存**：大模型翻译结果按 `模型 + 关键词` 落盘到 `~/.config/fanyi/cache/`，重复查询秒出结果且不消耗 API 额度，命中时标注 `[缓存]`。
+- 🤖 **扩展大模型支持**：在原有 DeepSeek 基础上新增 [Anthropic Claude](https://www.anthropic.com) 支持，按 `LLM_API_BASE_URL` 自动识别 Provider（含 `anthropic` 关键字走 Claude SDK，否则走 OpenAI 兼容协议）。默认模型分别为 `claude-opus-4-7` / `deepseek-chat`。
+- 💾 **配置项增强**：新增 `macDict`、`cache` 开关，可按需关闭系统词典或缓存。
+- 🧱 依赖与工程化沿用上游（biome + vitest + husky + lint-staged），保持代码风格统一。
 
 ## Install
 
@@ -57,67 +52,32 @@ For short:
 $ fy word
 ```
 
-Translation data is fetched from [iciba.com](https://iciba.com) and deepseek ai, and only support translation between Chinese and English.
+翻译数据来自 [iciba.com](https://iciba.com)、macOS 系统词典（仅 macOS）以及大模型，仅支持中英文互译。
 
-Translate one word.
+查单个词：
 
 ```bash
 $ fanyi love
 ```
 
-```js
- love  [ lʌv ]  ~  fanyi.youdao.com
-
- - n. 恋爱；亲爱的；酷爱；喜爱的事物；爱情，爱意；疼爱；热爱；爱人，所爱之物
- - v. 爱，热爱；爱戴；赞美，称赞；喜爱；喜好；喜欢；爱慕
- - n. （英）洛夫（人名）
-
- 1. Love
-    爱,爱情,恋爱
- 2. Endless Love
-    无尽的爱,不了情,蓝色生死恋
- 3. puppy love
-    早恋,青春期恋爱,初恋
-
- love [ lʌv ] [ lʌv ]  ~  iciba.com
-
- - vt.&vi. 爱，热爱；爱戴；喜欢；赞美，称赞；
- - vt. 喜爱；喜好；喜欢；爱慕；
- - n. 爱情，爱意；疼爱；热爱；爱人，所爱之物；
-
- 1. They happily reflect the desire for a fusional love that inspired the legendary LOVE bracelet Cartier.
-    快乐地反映出为富有传奇色彩的卡地亚LOVE手镯所赋予的水乳交融之爱恋情愫。
- 2. Love is the radical of lovely, loveliness, and loving.
-    Love是lovely,loveliness及loving的词根。
- 3. She rhymes"love"with"dove".
-    她将"love"与"dove"两字押韵。
- 4. In sports, love means nil.
-    体育中，love的意思是零。
- 5. Ludde Omholt with his son, Love, in S?derma a bohemian and culturally rich district in Stockholm.
-    LuddeOmholt和他的儿子Love在南城——斯德哥尔摩市的一个充满波西米亚风情的文化富饶区散步。
-```
-
-More words.
+查多个词：
 
 ```bash
 $ fanyi make love
 ```
 
-Support Chinese, even sentence.
+支持中文，甚至是整句：
 
 ```bash
 $ fanyi 和谐
-```
-
-```bash
 $ fanyi 子非鱼焉知鱼之乐
 ```
+
+查看历史查询：
 
 ```bash
 $ fanyi list
 ```
-
-Also, you can use `list` command to see the history of your search.
 
 ```js
 2022-08-17
@@ -129,22 +89,26 @@ Also, you can use `list` command to see the history of your search.
 
 ## Configuration
 
-A configuration file can be put into `~/.config/fanyi/.fanyirc`, in the user's home directory.
-
-Use subcommand `fanyi config set <key> <value>` to set configuration options.
-
-Example:
+配置文件位于 `~/.config/fanyi/.fanyirc`，使用子命令 `fanyi config set <key> <value>` 进行设置。
 
 ```bash
-$ fanyi config list                                   // list all configuration options
-$ fanyi config set iciba false                        // disable iciba globally
-$ fanyi config set llm false                          // disable llm globally
-$ fanyi config set color false                        // disable color globally
-$ fanyi config set LLM_API_BASE_URL your-api-base-url // set LLM_API_BASE_URL
-$ fanyi config set LLM_API_KEY your-api-key           // set LLM_API_KEY
-$ fanyi config set LLM_MODEL_ID your-model-id         // set LLM_MODEL_ID
+$ fanyi config list                                   // 查看所有配置项
+$ fanyi config set iciba false                        // 全局关闭 iciba
+$ fanyi config set llm false                          // 全局关闭大模型翻译
+$ fanyi config set macDict false                      // 关闭 macOS 系统词典
+$ fanyi config set color false                        // 关闭彩色输出
+$ fanyi config set cache false                        // 关闭 LLM 结果缓存
+$ fanyi config set LLM_API_BASE_URL your-api-base-url // 设置 API Base URL
+$ fanyi config set LLM_API_KEY your-api-key           // 设置 API Key
+$ fanyi config set LLM_MODEL_ID your-model-id         // 设置模型 ID
 ```
 
-If you have only set `LLM_API_KEY` and left `LLM_API_BASE_URL` `LLM_MODEL_ID` empty, it will call `deepseek-chat` at [DeepSeek's Platform](https://platform.deepseek.com) by default.
+### 大模型 Provider 选择
 
-If you want to use other LLMs, make sure you have properly set `LLM_API_KEY` `LLM_API_BASE_URL` and `LLM_MODEL_ID`. Also, the api endpoint should be [OpenAi Compatible](https://platform.openai.com/docs/api-reference/chat/create).
+- 若仅设置了 `LLM_API_KEY`，其余留空：默认调用 [DeepSeek 平台](https://platform.deepseek.com) 的 `deepseek-chat`。
+- 若 `LLM_API_BASE_URL` 中包含 `anthropic`：走 [Anthropic Claude](https://www.anthropic.com)，默认模型 `claude-opus-4-7`。
+- 其它情况按 [OpenAI 兼容协议](https://platform.openai.com/docs/api-reference/chat/create) 调用，需自行设置好 `LLM_API_KEY`、`LLM_API_BASE_URL`、`LLM_MODEL_ID`。
+
+## Credits
+
+本项目复刻自 [@afc163/fanyi](https://github.com/afc163/fanyi)，感谢原作者对所有翻译爱好者的贡献 🙏。
