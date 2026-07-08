@@ -31,16 +31,24 @@ A 🇨🇳 and 🇺🇸🇬🇧 translator in your command line, powered by icib
 ## Install
 
 ```bash
-$ npm i fanyi -g
+$ git clone https://github.com/zzuwzj/j-fanyi.git
+$ cd j-fanyi
+$ npm install        # 或 bun install
 ```
 
-or
+安装依赖后，通过仓库根目录直接运行。建议把命令软链到 PATH，或用 `npm link`/`bun link` 全局注册 `fanyi`、`fy` 两个可执行命令：
 
 ```bash
-$ bun i fanyi -g
+$ npm link           # 注册 fanyi / fy 到全局
 ```
 
 ## Usage
+
+```bash
+$ node bin/fanyi.mjs word
+```
+
+若已执行过 `npm link`，可直接使用：
 
 ```bash
 $ fanyi word
